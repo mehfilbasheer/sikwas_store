@@ -473,6 +473,11 @@ function AdminDashboard({
               {authLoading ? 'Verifying...' : 'Access Dashboard'}
             </button>
           </form>
+          <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
+            <a href="#" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', textDecoration: 'underline', letterSpacing: '0.05em' }}>
+              ← Return to Boutique Store
+            </a>
+          </div>
         </div>
       </section>
     );
@@ -517,6 +522,14 @@ function AdminDashboard({
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
             <span>Manage Categories</span>
           </button>
+          <a 
+            href="#" 
+            className="admin-menu-item"
+            style={{ marginTop: 'auto', display: 'flex', alignItems: 'center' }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <span>View Storefront</span>
+          </a>
         </nav>
 
         <div className="admin-sidebar-footer">
@@ -738,7 +751,7 @@ function AdminDashboard({
 
         {/* Tab 3: Manage Categories */}
         {activeTab === 'categories' && (
-          <div className="admin-categories-split" style={{ display: 'grid', gridTemplateColumns: '1.2fr 0.8fr', gap: '2rem' }}>
+          <div className="admin-categories-split">
             <div className="admin-card">
               <h2 className="admin-card-header">Active Shop Categories</h2>
               <table className="admin-table">

@@ -1662,4 +1662,128 @@ button {
     }
 }
 
+/* ==========================================================================
+   Superadmin Portal Login Page Styles
+   ========================================================================== */
+
+.admin-login-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 4rem 2rem;
+    background-color: var(--bg-primary);
+}
+
+.login-card-container {
+    width: 100%;
+    max-width: 450px;
+    background-color: var(--bg-white);
+    border: 1px solid rgba(197, 168, 128, 0.18);
+    box-shadow: var(--shadow-lg);
+    padding: 4rem 3rem;
+    border-radius: 2px;
+}
+
+.login-card-title {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 0.25rem;
+    letter-spacing: 0.15em;
+    font-family: var(--font-heading);
+}
+
+.login-form {
+    margin-top: 2rem;
+}
+
+.login-form .form-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.login-form label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 0.75rem 0;
+    border: none;
+    border-bottom: 1px solid var(--accent-gold-light);
+    background-color: transparent;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    outline: none;
+    transition: var(--transition-fast);
+}
+
+.login-form input:focus {
+    border-bottom-color: var(--accent-gold-dark);
+}
+
+/* Category Pills Mobile Horizontal Scroll */
+@media (max-width: 600px) {
+    .category-pills {
+        overflow-x: auto;
+        white-space: nowrap;
+        width: 100%;
+        justify-content: flex-start;
+        padding-bottom: 0.75rem;
+        scrollbar-width: none; /* Firefox */
+        display: flex;
+    }
+    .category-pills::-webkit-scrollbar {
+        display: none; /* Safari and Chrome */
+    }
+    .pill {
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+    }
+}
+
+/* Login Card Container Padding on Mobile */
+@media (max-width: 480px) {
+    .login-card-container {
+        padding: 2.5rem 1.5rem;
+    }
+}
+
+/* Admin Categories Split Layout & Grid Responsiveness */
+.admin-categories-split {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2rem;
+}
+
+@media (max-width: 900px) {
+    .admin-categories-split {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+/* Admin Table Head Styling */
+.admin-table th {
+    white-space: nowrap;
+}
+
+/* Carousel Thumbnails Strip Hiding Scrollbars */
+.carousel-thumbnails-strip {
+    scrollbar-width: none; /* Firefox */
+}
+.carousel-thumbnails-strip::-webkit-scrollbar {
+    display: none; /* Safari/Chrome */
+}
+
+
 
