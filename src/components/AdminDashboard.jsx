@@ -33,7 +33,8 @@ function AdminDashboard({
     fabric: '',
     description: '',
     images: [], // Multiple images array
-    sizes: ['S', 'M', 'L']
+    sizes: ['S', 'M', 'L'],
+    stock: 10
   });
 
   // Category Form State
@@ -315,7 +316,8 @@ function AdminDashboard({
       fabric: formData.fabric,
       description: formData.description,
       images: formData.images,
-      sizes: formData.sizes
+      sizes: formData.sizes,
+      stock: parseInt(formData.stock !== undefined && formData.stock !== '' ? formData.stock : 10, 10)
     };
 
     if (!isSupabaseConfigured) {
@@ -355,7 +357,8 @@ function AdminDashboard({
       fabric: product.fabric,
       description: product.description,
       images: product.images || [],
-      sizes: product.sizes || []
+      sizes: product.sizes || [],
+      stock: product.stock !== undefined && product.stock !== null ? product.stock : 10
     });
     setActiveTab('edit');
   };
@@ -378,7 +381,8 @@ function AdminDashboard({
       fabric: formData.fabric,
       description: formData.description,
       images: formData.images,
-      sizes: formData.sizes
+      sizes: formData.sizes,
+      stock: parseInt(formData.stock !== undefined && formData.stock !== '' ? formData.stock : 10, 10)
     };
 
     if (!isSupabaseConfigured) {
@@ -503,7 +507,8 @@ function AdminDashboard({
       fabric: '',
       description: '',
       images: [],
-      sizes: ['S', 'M', 'L']
+      sizes: ['S', 'M', 'L'],
+      stock: 10
     });
     setEditingProduct(null);
   };
@@ -647,6 +652,7 @@ function AdminDashboard({
                     <th>Fabric</th>
                     <th>Price</th>
                     <th>Sizes</th>
+                    <th>Stock</th>
                     <th style={{ textAlign: 'right' }}>Actions</th>
                   </tr>
                 </thead>
@@ -666,6 +672,15 @@ function AdminDashboard({
                       <td style={{ color: 'var(--text-muted)' }}>{product.fabric}</td>
                       <td style={{ fontWeight: '600', color: 'var(--accent-gold-dark)' }}>₹{product.price.toLocaleString("en-IN")}</td>
                       <td>{product.sizes.join(', ')}</td>
+                      <td>
+                        {product.stock === 0 ? (
+                          <span className="admin-stock-badge stock-out">Out of Stock</span>
+                        ) : product.stock <= 3 ? (
+                          <span className="admin-stock-badge stock-low">{product.stock} Left</span>
+                        ) : (
+                          <span className="admin-stock-badge stock-in">{product.stock} Units</span>
+                        )}
+                      </td>
                       <td style={{ textAlign: 'right' }}>
                         <button onClick={() => startEdit(product)} style={{ color: 'var(--accent-gold-dark)', marginRight: '1.25rem' }}>Edit</button>
                         <button onClick={() => handleDeleteProduct(product.id)} style={{ color: '#d9534f' }}>Delete</button>
@@ -674,7 +689,7 @@ function AdminDashboard({
                   ))}
                   {dashboardProducts.length === 0 && (
                     <tr>
-                      <td colSpan="8" style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-muted)' }}>
+                      <td colSpan="9" style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-muted)' }}>
                         No designs currently cataloged. Click "Add New Design" to upload.
                       </td>
                     </tr>
@@ -736,6 +751,19 @@ function AdminDashboard({
                     <option key={cat.slug} value={cat.slug}>{cat.name}</option>
                   ))}
                 </select>
+              </div>
+
+              <div className="form-group">
+                <label>Inventory Stock *</label>
+                <input 
+                  type="number" 
+                  name="stock" 
+                  min="0"
+                  value={formData.stock !== undefined ? formData.stock : ''}
+                  onChange={handleInputChange}
+                  placeholder="e.g. 10"
+                  required
+                />
               </div>
 
               <div className="form-group" style={{ gridColumn: '1 / -1' }}>

@@ -1950,5 +1950,73 @@ button {
     }
 }
 
+/* ==========================================================================
+   Inventory & Stock Management Styles
+   ========================================================================== */
+
+.out-of-stock-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(217, 83, 79, 0.95);
+    color: var(--bg-white);
+    padding: 0.6rem 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    border-radius: 2px;
+    z-index: 10;
+    pointer-events: none;
+    box-shadow: 0 4px 15px rgba(217, 83, 79, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: fadeIn 0.3s ease-out;
+}
+
+.card-low-stock {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-gold-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-block;
+    margin-top: 0.15rem;
+}
+
+.admin-stock-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-radius: 2px;
+    font-family: var(--font-body);
+}
+
+.admin-stock-badge.stock-in {
+    background-color: rgba(125, 140, 119, 0.15);
+    color: var(--accent-wa-dark);
+    border: 1px solid rgba(125, 140, 119, 0.25);
+}
+
+.admin-stock-badge.stock-low {
+    background-color: rgba(197, 168, 128, 0.15);
+    color: var(--accent-gold-dark);
+    border: 1px solid rgba(197, 168, 128, 0.25);
+}
+
+.admin-stock-badge.stock-out {
+    background-color: rgba(217, 83, 79, 0.1);
+    color: #d9534f;
+    border: 1px solid rgba(217, 83, 79, 0.2);
+}
+
+
 
 

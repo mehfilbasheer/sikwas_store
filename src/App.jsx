@@ -44,7 +44,8 @@ const MOCK_PRODUCTS = [
     fabric: "Premium Armani Silk",
     images: [arabic1Img, arabic2Img, kurthi1Img],
     description: "A majestic, flowing Arabic Abaya featuring intricate gold embroidery along the collar and sleeves. Perfect for special occasions and festive gatherings, offering an unparalleled level of grace and comfort.",
-    sizes: ["S", "M", "L", "XL"]
+    sizes: ["S", "M", "L", "XL"],
+    stock: 12
   },
   {
     id: 2,
@@ -56,7 +57,8 @@ const MOCK_PRODUCTS = [
     fabric: "Luxurious Georgette & Zari",
     images: [arabic2Img, arabic1Img],
     description: "A deep royal blue Kaftan styled dress with elaborate gold zari hand-embroidery. Designed with an elegant drape that adjusts beautifully, making it a classic wardrobe piece for celebrations.",
-    sizes: ["S", "M", "L", "XL", "XXL"]
+    sizes: ["S", "M", "L", "XL", "XXL"],
+    stock: 2
   },
   {
     id: 3,
@@ -68,7 +70,8 @@ const MOCK_PRODUCTS = [
     fabric: "Pure Organic Linen",
     images: [kurthi1Img, kurthi2Img],
     description: "An exquisite emerald green Kurthi designed for comfort and poise. Breathable organic linen adorned with minimalist hand-stitch detail. Ideal for formal and casual wear in warm climates.",
-    sizes: ["XS", "S", "M", "L", "XL"]
+    sizes: ["XS", "S", "M", "L", "XL"],
+    stock: 0
   },
   {
     id: 4,
@@ -80,7 +83,8 @@ const MOCK_PRODUCTS = [
     fabric: "Pure Chanderi Cotton",
     images: [kurthi2Img, kurthi1Img],
     description: "A soft, pastel pink Kurthi featuring fine floral neck embroidery and side slits. Crafted from breathable Chanderi cotton, it balances subtle elegance with daily versatility.",
-    sizes: ["S", "M", "L", "XL"]
+    sizes: ["S", "M", "L", "XL"],
+    stock: 5
   }
 ];
 
@@ -153,7 +157,8 @@ function App() {
           fabric: item.fabric,
           images: item.images || [], // Map arrays
           description: item.description,
-          sizes: item.sizes || []
+          sizes: item.sizes || [],
+          stock: parseInt(item.stock !== undefined && item.stock !== null ? item.stock : 10, 10)
         }));
         setProducts(formatted);
       } else {
@@ -242,20 +247,32 @@ function App() {
 
   // Dynamic WhatsApp pre-fill compiler
   const handleWhatsAppOrder = (product, size) => {
-    let messageText = `Hi Sikwas,\n\nI would like to order the following design:\n\n`;
-    messageText += `*Product:* ${product.title}\n`;
-    messageText += `*Code:* ${product.code}\n`;
-    messageText += `*Price:* ₹${product.price.toLocaleString("en-IN")}\n`;
+    let messageText = "";
 
-    if (size) {
-      messageText += `*Selected Size:* ${size}\n`;
+    if (product.stock === 0) {
+      messageText = `Hi Sikwas,\n\nI am interested in your design:\n\n` +
+        `*Product:* ${product.title}\n` +
+        `*Code:* ${product.code}\n` +
+        `*Price:* ₹${product.price.toLocaleString("en-IN")}\n\n` +
+        `I see that this product is currently out of stock. Could you please let me know when it will be restocked or if I can place a pre-order?\n\n` +
+        `Product Link: ${window.location.origin}${window.location.pathname}#product/${product.id}\n\n` +
+        `Thank you!`;
     } else {
-      messageText += `*Selected Size:* (Not specified yet, need help with sizing)\n`;
-    }
+      messageText = `Hi Sikwas,\n\nI would like to order the following design:\n\n` +
+        `*Product:* ${product.title}\n` +
+        `*Code:* ${product.code}\n` +
+        `*Price:* ₹${product.price.toLocaleString("en-IN")}\n`;
 
-    messageText += `*Delivery Target:* Kerala, India\n\n`;
-    messageText += `Product Link: ${window.location.origin}${window.location.pathname}#product/${product.id}\n\n`;
-    messageText += `Please confirm availability and share details for shipping address. Thank you!`;
+      if (size) {
+        messageText += `*Selected Size:* ${size}\n`;
+      } else {
+        messageText += `*Selected Size:* (Not specified yet, need help with sizing)\n`;
+      }
+
+      messageText += `*Delivery Target:* Kerala, India\n\n`;
+      messageText += `Product Link: ${window.location.origin}${window.location.pathname}#product/${product.id}\n\n`;
+      messageText += `Please confirm availability and share details for shipping address. Thank you!`;
+    }
 
     const finalUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(messageText)}`;
     window.open(finalUrl, "_blank");
