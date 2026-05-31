@@ -182,7 +182,8 @@ function AdminDashboard({
       }));
       triggerToast(`Uploaded ${files.length} images to Supabase Storage!`);
     } catch (err) {
-      triggerToast(err.message || 'Upload failed', 'error');
+      console.error("Supabase Storage upload error:", err);
+      triggerToast(`Upload failed: ${err.message || 'Unknown error'}`, 'error');
     } finally {
       setUploadLoading(false);
     }
@@ -210,9 +211,10 @@ function AdminDashboard({
 
   const handleSizeToggle = (size) => {
     setFormData(prev => {
-      const sizes = prev.sizes.includes(size)
-        ? prev.sizes.filter(s => s !== size)
-        : [...prev.sizes, size];
+      const currentSizes = prev.sizes || [];
+      const sizes = currentSizes.includes(size)
+        ? currentSizes.filter(s => s !== size)
+        : [...currentSizes, size];
       return { ...prev, sizes };
     });
   };
@@ -240,7 +242,7 @@ function AdminDashboard({
 
     if (!isSupabaseConfigured) {
       const mockId = dashboardProducts.length > 0 ? Math.max(...dashboardProducts.map(p => p.id)) + 1 : 1;
-      const createdItem = { id: mockId, ...newProduct };
+      const createdItem = { id: mockId, ...newProduct, categoryLabel: newProduct.category_label };
       const updatedList = [createdItem, ...dashboardProducts];
       setDashboardProducts(updatedList);
       onRefreshProducts(updatedList);
@@ -275,7 +277,7 @@ function AdminDashboard({
       fabric: product.fabric,
       description: product.description,
       images: product.images || [],
-      sizes: product.sizes
+      sizes: product.sizes || []
     });
     setActiveTab('edit');
   };
@@ -303,7 +305,7 @@ function AdminDashboard({
 
     if (!isSupabaseConfigured) {
       const updatedList = dashboardProducts.map(p => 
-        p.id === editingProduct.id ? { ...p, ...updatedFields } : p
+        p.id === editingProduct.id ? { ...p, ...updatedFields, categoryLabel: formData.category_label } : p
       );
       setDashboardProducts(updatedList);
       onRefreshProducts(updatedList);
@@ -721,7 +723,7 @@ function AdminDashboard({
                     <label key={size} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontSize: '0.9rem' }}>
                       <input 
                         type="checkbox" 
-                        checked={formData.sizes.includes(size)}
+                        checked={formData.sizes ? formData.sizes.includes(size) : false}
                         onChange={() => handleSizeToggle(size)}
                         style={{ width: '16px', height: '16px', accentColor: 'var(--accent-gold-dark)' }}
                       />
