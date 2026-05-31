@@ -10,6 +10,7 @@ import ProductDrawer from './components/ProductDrawer';
 import About from './components/About';
 import Footer from './components/Footer';
 import AdminDashboard from './components/AdminDashboard';
+import ContactForm from './components/ContactForm';
 
 // Import local assets
 import arabic1Img from './assets/arabic_1.png';
@@ -369,6 +370,9 @@ function App() {
 
         {/* About Section Component */}
         <About />
+
+        {/* Contact Form Section */}
+        <ContactForm />
       </main>
 
       {/* Product Details Drawer Component */}

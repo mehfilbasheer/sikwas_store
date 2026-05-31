@@ -20,6 +20,8 @@ function AdminDashboard({
   
   const [uploadLoading, setUploadLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState({ text: '', type: '' });
+  const [inquiries, setInquiries] = useState([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState(false);
 
   // Form states (Add/Edit)
   const [formData, setFormData] = useState({
@@ -72,6 +74,68 @@ function AdminDashboard({
     });
 
     return () => subscription.unsubscribe();
+  }, []);
+
+  // Inquiries fetcher
+  const fetchInquiries = async () => {
+    if (!isSupabaseConfigured) {
+      const existing = localStorage.getItem('sikwas_mock_inquiries');
+      setInquiries(existing ? JSON.parse(existing) : []);
+      return;
+    }
+    setInquiriesLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from('inquiries')
+        .select('*')
+        .order('id', { ascending: false });
+      if (error) throw error;
+      setInquiries(data || []);
+    } catch (err) {
+      console.error("Error loading inquiries:", err.message);
+    } finally {
+      setInquiriesLoading(false);
+    }
+  };
+
+  const handleDeleteInquiry = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this customer inquiry?')) return;
+    if (!isSupabaseConfigured) {
+      const existing = localStorage.getItem('sikwas_mock_inquiries');
+      const list = existing ? JSON.parse(existing) : [];
+      const updated = list.filter(item => item.id !== id);
+      localStorage.setItem('sikwas_mock_inquiries', JSON.stringify(updated));
+      setInquiries(updated);
+      triggerToast('Inquiry deleted.');
+      return;
+    }
+    try {
+      const { error } = await supabase
+        .from('inquiries')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+      triggerToast('Inquiry deleted.');
+      fetchInquiries();
+    } catch (err) {
+      triggerToast(err.message || 'Database error', 'error');
+    }
+  };
+
+  useEffect(() => {
+    if (sessionUser) {
+      fetchInquiries();
+    }
+  }, [sessionUser, activeTab]);
+
+  useEffect(() => {
+    const handleMockSync = () => {
+      if (!isSupabaseConfigured) {
+        fetchInquiries();
+      }
+    };
+    window.addEventListener('sikwas_mock_inquiries_updated', handleMockSync);
+    return () => window.removeEventListener('sikwas_mock_inquiries_updated', handleMockSync);
   }, []);
 
   const triggerToast = (text, type = 'success') => {
@@ -128,6 +192,20 @@ function AdminDashboard({
   const handleMultipleImageUpload = async (e) => {
     const files = Array.from(e.target.files);
     if (files.length === 0) return;
+
+    // Check for HEIC/HEIF files to prevent broken rendering
+    const hasHeic = files.some(file => 
+      file.name.toLowerCase().endsWith('.heic') || 
+      file.name.toLowerCase().endsWith('.heif') ||
+      file.type === 'image/heic' ||
+      file.type === 'image/heif'
+    );
+
+    if (hasHeic) {
+      triggerToast('HEIC images are not supported by web browsers. Please upload JPG, JPEG, PNG, or WebP.', 'error');
+      e.target.value = '';
+      return;
+    }
 
     setUploadLoading(true);
     const uploadedUrls = [];
@@ -524,6 +602,13 @@ function AdminDashboard({
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
             <span>Manage Categories</span>
           </button>
+          <button 
+            className={`admin-menu-item ${activeTab === 'inquiries' ? 'active' : ''}`}
+            onClick={() => { setActiveTab('inquiries'); }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Customer Inquiries</span>
+          </button>
           <a 
             href="#" 
             className="admin-menu-item"
@@ -672,7 +757,7 @@ function AdminDashboard({
                   <input 
                     type="file" 
                     multiple
-                    accept="image/*" 
+                    accept="image/jpeg, image/jpg, image/png, image/webp" 
                     onChange={handleMultipleImageUpload}
                     style={{ border: 'none', padding: '0', fontSize: '0.85rem' }}
                   />
@@ -810,6 +895,79 @@ function AdminDashboard({
                   Create Category
                 </button>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Customer Inquiries */}
+        {activeTab === 'inquiries' && (
+          <div className="admin-card">
+            <h2 className="admin-card-header">Customer Inquiries</h2>
+            <div style={{ overflowX: 'auto' }}>
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Customer Name</th>
+                    <th>WhatsApp Link</th>
+                    <th>Email Address</th>
+                    <th>Message Inquiry</th>
+                    <th style={{ textAlign: 'right' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {inquiries.map(inq => {
+                    const cleanPhone = inq.whatsapp.replace(/[^0-9]/g, '');
+                    const replyText = `Hi ${inq.name}, this is Sikwas Boutique. We received your query: "${inq.message}". Let's discuss!`;
+                    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(replyText)}`;
+                    
+                    return (
+                      <tr key={inq.id}>
+                        <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                          {new Date(inq.created_at).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </td>
+                        <td style={{ fontWeight: '500', whiteSpace: 'nowrap' }}>{inq.name}</td>
+                        <td>
+                          <a 
+                            href={waUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            style={{ color: 'var(--accent-wa)', fontWeight: '600', textDecoration: 'underline', whiteSpace: 'nowrap' }}
+                          >
+                            Chat: {inq.whatsapp}
+                          </a>
+                        </td>
+                        <td>
+                          <a href={`mailto:${inq.email}`} style={{ textDecoration: 'underline', color: 'var(--accent-gold-dark)', whiteSpace: 'nowrap' }}>
+                            {inq.email}
+                          </a>
+                        </td>
+                        <td style={{ minWidth: '250px', whiteSpace: 'normal', color: 'var(--text-secondary)', lineHeight: '1.6' }}>
+                          {inq.message}
+                        </td>
+                        <td style={{ textAlign: 'right' }}>
+                          <button onClick={() => handleDeleteInquiry(inq.id)} style={{ color: '#d9534f', fontWeight: '600' }}>
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {inquiries.length === 0 && (
+                    <tr>
+                      <td colSpan="6" style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-muted)' }}>
+                        No customer inquiries currently logged.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
