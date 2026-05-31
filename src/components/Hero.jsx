@@ -5,17 +5,17 @@ function Hero() {
   return (
     <section id="home" className="hero-section">
       <div className="hero-background">
-        <img src={heroImg} alt="Sikwas Boutique Banner" />
+        <img src={heroImg} alt="Ayora Boutique Banner" />
       </div>
       <div className="hero-overlay"></div>
       <div className="hero-content">
         <span className="hero-subtitle">Premium Kerala Fashion Boutique</span>
-        <h1 className="hero-title">S I K W A S</h1>
-        <p className="hero-desc">Elegant Arabic Kaftans, Abayas &amp; Exquisite Women's Kurthis. Tailored with premium fabrics, designed for the modern woman of Kerala.</p>
+        <h1 className="hero-title">A Y O R A</h1>
+        <p className="hero-desc">Premium pure cotton ethnic casuals, where rich desert artistry meets modern modest grace. Tailored with dignity and effortless comfort in every thread.</p>
         <div className="hero-buttons">
           <a href="#shop" className="btn btn-primary">Discover Collection</a>
           <a
-            href="https://wa.me/919633105505?text=Hi%20Sikwas%2C%20I%20am%20interested%20in%20your%20latest%20premium%20collections."
+            href="https://wa.me/919633105505?text=Hi%20Ayora%2C%20I%20am%20interested%20in%20your%20latest%20premium%20cotton%20collections."
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-secondary-wa"

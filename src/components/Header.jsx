@@ -1,4 +1,5 @@
 import React from 'react';
+import logoImg from '../assets/logo.png';
 
 function Header({
   searchQuery,
@@ -12,8 +13,10 @@ function Header({
   return (
     <header className="header">
       <div className="header-container">
-        <div className="logo">
-          <a href="#home" className="logo-link">SIKWAS</a>
+        <div className="logo" style={{ display: 'flex', alignItems: 'center' }}>
+          <a href="#home" className="logo-link" style={{ display: 'flex', alignItems: 'center' }}>
+            <img src={logoImg} alt="AYORA Logo" style={{ height: '36px', width: 'auto', objectFit: 'contain' }} />
+          </a>
         </div>
 
         <nav className={`nav-menu ${mobileMenuOpen ? 'open' : ''}`}>

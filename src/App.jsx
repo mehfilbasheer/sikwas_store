@@ -125,6 +125,21 @@ function App() {
       }
     } catch (err) {
       console.error("Error loading categories:", err.message);
+      if (err.message && err.message.includes('JWT expired')) {
+        try {
+          await supabase.auth.signOut();
+          const { data: retryData, error: retryError } = await supabase
+            .from('categories')
+            .select('*')
+            .order('id', { ascending: true });
+          if (!retryError && retryData && retryData.length > 0) {
+            setCategories(retryData);
+            return;
+          }
+        } catch (retryErr) {
+          console.error("Retry load categories failed:", retryErr);
+        }
+      }
       setCategories(MOCK_CATEGORIES);
     }
   };
@@ -166,6 +181,34 @@ function App() {
       }
     } catch (err) {
       console.error("Error reading Supabase catalog:", err.message);
+      if (err.message && err.message.includes('JWT expired')) {
+        try {
+          await supabase.auth.signOut();
+          const { data: retryData, error: retryError } = await supabase
+            .from('products')
+            .select('*')
+            .order('id', { ascending: false });
+          if (!retryError && retryData && retryData.length > 0) {
+            const formatted = retryData.map(item => ({
+              id: item.id,
+              code: item.code,
+              title: item.title,
+              category: item.category,
+              categoryLabel: item.category_label,
+              price: parseFloat(item.price),
+              fabric: item.fabric,
+              images: item.images || [],
+              description: item.description,
+              sizes: item.sizes || [],
+              stock: parseInt(item.stock !== undefined && item.stock !== null ? item.stock : 10, 10)
+            }));
+            setProducts(formatted);
+            return;
+          }
+        } catch (retryErr) {
+          console.error("Retry load products failed:", retryErr);
+        }
+      }
       setProducts(MOCK_PRODUCTS);
     } finally {
       setLoading(false);
@@ -173,6 +216,20 @@ function App() {
   };
 
   useEffect(() => {
+    // Check if session is expired on mount
+    const checkSession = async () => {
+      if (isSupabaseConfigured) {
+        try {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session && session.expires_at && session.expires_at < Date.now() / 1000) {
+            await supabase.auth.signOut();
+          }
+        } catch (e) {
+          // ignore
+        }
+      }
+    };
+    checkSession();
     fetchCategories();
     fetchProducts();
   }, []);
@@ -250,7 +307,7 @@ function App() {
     let messageText = "";
 
     if (product.stock === 0) {
-      messageText = `Hi Sikwas,\n\nI am interested in your design:\n\n` +
+      messageText = `Hi Ayora,\n\nI am interested in your design:\n\n` +
         `*Product:* ${product.title}\n` +
         `*Code:* ${product.code}\n` +
         `*Price:* ₹${product.price.toLocaleString("en-IN")}\n\n` +
@@ -258,7 +315,7 @@ function App() {
         `Product Link: ${window.location.origin}${window.location.pathname}#product/${product.id}\n\n` +
         `Thank you!`;
     } else {
-      messageText = `Hi Sikwas,\n\nI would like to order the following design:\n\n` +
+      messageText = `Hi Ayora,\n\nI would like to order the following design:\n\n` +
         `*Product:* ${product.title}\n` +
         `*Code:* ${product.code}\n` +
         `*Price:* ₹${product.price.toLocaleString("en-IN")}\n`;
@@ -279,7 +336,7 @@ function App() {
   };
 
   const handleQuickWhatsAppOrder = (product) => {
-    const messageText = `Hi Sikwas, I want to order this product:\n\n` +
+    const messageText = `Hi Ayora, I want to order this product:\n\n` +
       `Product Name: ${product.title}\n` +
       `Product Code: ${product.code}\n` +
       `Price: ₹${product.price.toLocaleString("en-IN")}\n` +
@@ -408,7 +465,7 @@ function App() {
 
       {/* Floating WhatsApp Widget */}
       <a
-        href="https://wa.me/919633105505?text=Hi%20Sikwas%2C%20I'm%20visiting%20your%20website%20and%20need%20assistance%20with%20sizing%20and%20designs."
+        href="https://wa.me/919633105505?text=Hi%20Ayora%2C%20I'm%20visiting%20your%20website%20and%20need%20assistance%20with%20sizing%20and%20designs."
         className="whatsapp-floating-widget"
         target="_blank"
         rel="noopener noreferrer"

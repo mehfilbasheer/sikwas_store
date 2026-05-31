@@ -39,14 +39,29 @@ function ContactForm() {
         setSuccess(true);
         setFormData({ name: '', whatsapp: '', email: '', message: '' });
       } catch (err) {
-        setError(err.message || 'Failed to submit inquiry. Please try again.');
+        if (err.message && err.message.includes('JWT expired')) {
+          try {
+            await supabase.auth.signOut();
+            // Retry the insert once without auth token
+            const { error: retryError } = await supabase
+              .from('inquiries')
+              .insert([formData]);
+            if (retryError) throw retryError;
+            setSuccess(true);
+            setFormData({ name: '', whatsapp: '', email: '', message: '' });
+          } catch (retryErr) {
+            setError(retryErr.message || 'Failed to submit inquiry. Please try again.');
+          }
+        } else {
+          setError(err.message || 'Failed to submit inquiry. Please try again.');
+        }
       } finally {
         setLoading(false);
       }
     } else {
       // Sandbox mode: Save to localStorage
       try {
-        const existing = localStorage.getItem('sikwas_mock_inquiries');
+        const existing = localStorage.getItem('ayora_mock_inquiries');
         const list = existing ? JSON.parse(existing) : [];
         const newInquiry = {
           id: Date.now(),
@@ -55,10 +70,10 @@ function ContactForm() {
           status: 'new'
         };
         list.unshift(newInquiry);
-        localStorage.setItem('sikwas_mock_inquiries', JSON.stringify(list));
+        localStorage.setItem('ayora_mock_inquiries', JSON.stringify(list));
 
         // Trigger custom event to sync admin panel if open in same window
-        window.dispatchEvent(new Event('sikwas_mock_inquiries_updated'));
+        window.dispatchEvent(new Event('ayora_mock_inquiries_updated'));
 
         setSuccess(true);
         setFormData({ name: '', whatsapp: '', email: '', message: '' });
