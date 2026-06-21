@@ -59,9 +59,9 @@ function AdminDashboard({
   // Session handler
   useEffect(() => {
     if (!isSupabaseConfigured) {
-      const mockSession = localStorage.getItem('ayora_mock_session');
+      const mockSession = localStorage.getItem('pawhs_mock_session');
       if (mockSession) {
-        setSessionUser({ email: 'superadmin@ayora.com' });
+        setSessionUser({ email: 'superadmin@pawhs.com' });
       }
       return;
     }
@@ -80,7 +80,7 @@ function AdminDashboard({
   // Inquiries fetcher
   const fetchInquiries = async () => {
     if (!isSupabaseConfigured) {
-      const existing = localStorage.getItem('ayora_mock_inquiries');
+      const existing = localStorage.getItem('pawhs_mock_inquiries');
       setInquiries(existing ? JSON.parse(existing) : []);
       return;
     }
@@ -102,10 +102,10 @@ function AdminDashboard({
   const handleDeleteInquiry = async (id) => {
     if (!window.confirm('Are you sure you want to delete this customer inquiry?')) return;
     if (!isSupabaseConfigured) {
-      const existing = localStorage.getItem('ayora_mock_inquiries');
+      const existing = localStorage.getItem('pawhs_mock_inquiries');
       const list = existing ? JSON.parse(existing) : [];
       const updated = list.filter(item => item.id !== id);
-      localStorage.setItem('ayora_mock_inquiries', JSON.stringify(updated));
+      localStorage.setItem('pawhs_mock_inquiries', JSON.stringify(updated));
       setInquiries(updated);
       triggerToast('Inquiry deleted.');
       return;
@@ -135,8 +135,8 @@ function AdminDashboard({
         fetchInquiries();
       }
     };
-    window.addEventListener('ayora_mock_inquiries_updated', handleMockSync);
-    return () => window.removeEventListener('ayora_mock_inquiries_updated', handleMockSync);
+    window.addEventListener('pawhs_mock_inquiries_updated', handleMockSync);
+    return () => window.removeEventListener('pawhs_mock_inquiries_updated', handleMockSync);
   }, []);
 
   const triggerToast = (text, type = 'success') => {
@@ -149,7 +149,7 @@ function AdminDashboard({
     setAuthLoading(true);
     setAuthError('');
 
-    if (email !== 'superadmin@ayora.com') {
+    if (email !== 'superadmin@pawhs.com') {
       setAuthError('Access Denied. Only the Superadmin can access this console.');
       setAuthLoading(false);
       return;
@@ -157,8 +157,8 @@ function AdminDashboard({
 
     if (!isSupabaseConfigured) {
       if (password === 'superadmin123') {
-        localStorage.setItem('ayora_mock_session', 'true');
-        setSessionUser({ email: 'superadmin@ayora.com' });
+        localStorage.setItem('pawhs_mock_session', 'true');
+        setSessionUser({ email: 'superadmin@pawhs.com' });
         triggerToast('Sandbox Superadmin verified.');
       } else {
         setAuthError('Incorrect sandbox password. Enter "superadmin123".');
@@ -180,7 +180,7 @@ function AdminDashboard({
 
   const handleLogout = async () => {
     if (!isSupabaseConfigured) {
-      localStorage.removeItem('ayora_mock_session');
+      localStorage.removeItem('pawhs_mock_session');
       setSessionUser(null);
       triggerToast('Sandbox session cleared.');
       return;
@@ -518,12 +518,12 @@ function AdminDashboard({
     return (
       <section className="admin-login-section">
         <div className="login-card-container">
-          <h2 className="login-card-title">AYORA BOUTIQUE</h2>
+          <h2 className="login-card-title">PAWHS BOUTIQUE</h2>
           <span className="login-card-subtitle" style={{ display: 'block', textTransform: 'uppercase', fontSize: '0.7rem', color: 'var(--accent-gold-dark)', letterSpacing: '0.25em', textAlign: 'center', marginBottom: '2rem', fontWeight: '600' }}>Superadmin Portal</span>
           
           <div className="sandbox-alert-box" style={{ padding: '1rem', backgroundColor: '#FAF8F5', border: '1px solid var(--accent-gold-light)', fontSize: '0.85rem', marginBottom: '2rem', borderLeft: '4px solid var(--accent-gold-dark)', lineHeight: '1.6' }}>
             <span style={{ fontWeight: '600', display: 'block', marginBottom: '0.25rem', color: 'var(--text-primary)' }}>Console Authorization</span>
-            Superadmin Email: <code style={{ color: 'var(--accent-gold-dark)', fontWeight: '600' }}>superadmin@ayora.com</code><br />
+            Superadmin Email: <code style={{ color: 'var(--accent-gold-dark)', fontWeight: '600' }}>superadmin@pawhs.com</code><br />
             Password: <code>{!isSupabaseConfigured ? 'superadmin123' : '(Use the password you chose during Supabase setup)'}</code>
           </div>
 
@@ -537,7 +537,7 @@ function AdminDashboard({
                 id="email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="superadmin@ayora.com" 
+                placeholder="superadmin@pawhs.com" 
                 style={{ borderBottom: '1px solid var(--accent-gold-light)', borderRadius: '0' }}
                 required
               />
@@ -579,7 +579,7 @@ function AdminDashboard({
       
       {/* Sidebar Navigation */}
       <aside className="admin-sidebar">
-        <div className="admin-sidebar-brand">AYORA</div>
+        <div className="admin-sidebar-brand">PAWHS</div>
         <div className="admin-sidebar-status">
           Superadmin Mode
           {!isSupabaseConfigured && <span style={{ display: 'block', fontSize: '0.65rem', color: 'var(--accent-gold)' }}>(Sandbox Sandbox)</span>}
@@ -946,7 +946,7 @@ function AdminDashboard({
                 <tbody>
                   {inquiries.map(inq => {
                     const cleanPhone = inq.whatsapp.replace(/[^0-9]/g, '');
-                    const replyText = `Hi ${inq.name}, this is Ayora Boutique. We received your query: "${inq.message}". Let's discuss!`;
+                    const replyText = `Hi ${inq.name}, this is Pawhs Boutique. We received your query: "${inq.message}". Let's discuss!`;
                     const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(replyText)}`;
                     
                     return (

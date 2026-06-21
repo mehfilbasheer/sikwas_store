@@ -1,14 +1,11 @@
 import React from 'react';
-import logoImg from '../assets/logo.png';
 
 function Footer({ setActiveCategory, categories = [] }) {
   return (
     <footer id="contact" className="footer">
       <div className="footer-top">
         <div className="footer-brand-column">
-          <h2 className="footer-logo" style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
-            <img src={logoImg} alt="AYORA Logo" style={{ height: '32px', width: 'auto', objectFit: 'contain', filter: 'brightness(0.95)' }} />
-          </h2>
+          <h2 className="footer-logo">PAWHS</h2>
           <p>Bringing elegance and comfort directly to your wardrobe. Our personal checkout experience ensures absolute satisfaction.</p>
           <div className="kerala-badge">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -46,7 +43,7 @@ function Footer({ setActiveCategory, categories = [] }) {
           <h3>Contact &amp; Support</h3>
           <p>Have questions about sizing, fabric, or shipping? Chat directly with us.</p>
           <a
-            href="https://wa.me/919633105505?text=Hi%20Ayora%2C%20I%20have%20a%20question%20about%20your%20products."
+            href="https://wa.me/919633105505?text=Hi%20Pawhs%2C%20I%20have%20a%20question%20about%20your%20products."
             target="_blank"
             rel="noopener noreferrer"
             className="whatsapp-footer-btn"
@@ -60,7 +57,7 @@ function Footer({ setActiveCategory, categories = [] }) {
       </div>
 
       <div className="footer-bottom">
-        <p>&copy; 2026 Ayora Boutique. Crafted with class. Delivering elegance all over Kerala.</p>
+        <p>&copy; 2026 Pawhs Boutique. Crafted with class. Delivering elegance all over Kerala.</p>
       </div>
     </footer>
   );

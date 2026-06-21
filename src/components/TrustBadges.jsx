@@ -22,8 +22,8 @@ function TrustBadges() {
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
           <div>
-            <h3>Pure Premium Cotton</h3>
-            <p>Hand-picked, finest quality pure cotton only</p>
+            <h3>Premium Fabrics</h3>
+            <p>Hand-picked, pure linen, cotton &amp; silks</p>
           </div>
         </div>
         
